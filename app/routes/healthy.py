@@ -1,29 +1,32 @@
-from fastapi import APIRouter, Depends , HTTPException , status
+from fastapi import APIRouter, Depends, HTTPException, status
 from typing import Annotated
 from sqlalchemy.orm import Session
-from app.db.database import get_db
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
+from app.db.database import get_db
 
-router = APIRouter(
-    prefix="/health",
-    tags=["Health"]
-)
+from app.schemas.response import ApiResponse
 
-@router.get("/")
+
+router = APIRouter(prefix="/health", tags=["Health"])
+
+
+@router.get("/", status_code=status.HTTP_200_OK, response_model=ApiResponse[dict])
 def get_health():
-    return {"message": "backend is healthy"}
+    return ApiResponse(
+        message="Backend is healthy"
+    )
 
-@router.get("/database")
+
+@router.get("/database", status_code=status.HTTP_200_OK, response_model=ApiResponse[dict])
 def database_health(db: Annotated[Session, Depends(get_db)]):
     try:
         db.execute(text("SELECT 1"))
 
-        return {
-            "status": "healthy",
-            "message": "database is connected"
-        }
+        return ApiResponse(
+            message="Database is healthy"
+        )
 
     except SQLAlchemyError as exc:
         raise HTTPException(

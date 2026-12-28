@@ -1,22 +1,28 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, status
+
 from config import settings
+
 from app.routes.healthy import router as health_router
+
+from app.schemas.response import ApiResponse
 
 app = FastAPI(
     title=settings.APP_NAME,
-    description="learning management system backend",
+    description="Learning management system Backend",
     version=settings.APP_VERSION,
-    debug=settings.DEBUG
+    debug=settings.DEBUG,
 )
 
-app.include_router(health_router,prefix=settings.API_PREFIX)
+app.include_router(health_router, prefix=settings.API_PREFIX)
 
-@app.get(f"{settings.API_PREFIX}/")
+@app.get(f"{settings.API_PREFIX}/", response_model=ApiResponse[dict], status_code=status.HTTP_200_OK)
 def root():
-    return {
-        "message": f"welcome to {settings.APP_NAME}",
-        "version": settings.APP_VERSION
-    }
+    return ApiResponse(
+        message= f"Welcome to {settings.APP_NAME}",
+        data= settings.APP_VERSION,
+    )
+        
+
 
 if __name__ == "__main__":
     import uvicorn
@@ -25,5 +31,5 @@ if __name__ == "__main__":
         "main:app",
         host=settings.HOST,
         port=settings.PORT,
-        reload=settings.APP_ENV == "development"
+        reload=settings.APP_ENV == "development",
     )
