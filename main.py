@@ -12,13 +12,18 @@ from app.core.lifespan import lifespan
 
 configure_logging()
 
+from app.models import User , UserRole
+
+print(User.__tablename__)
+print(User.__table__.columns.keys())
+
 
 app = FastAPI(
     title=settings.APP_NAME,
     description="Learning management system Backend",
     version=settings.APP_VERSION,
     debug=settings.DEBUG,
-    lifespan=lifespan
+    lifespan=lifespan,
 )
 
 app.include_router(health_router, prefix=settings.API_PREFIX)
